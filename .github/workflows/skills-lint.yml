@@ -1,0 +1,24 @@
+name: skills-lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Lint skills
+        run: node scripts/lint-skills.mjs
+
+      - name: Check shared refs are in sync
+        run: ./scripts/sync-shared-refs.sh && git diff --exit-code
