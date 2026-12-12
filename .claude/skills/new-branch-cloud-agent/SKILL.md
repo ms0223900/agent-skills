@@ -1,6 +1,6 @@
 ---
 name: new-branch-cloud-agent
-description: 為 Cursor Background／Cloud Agent 建立符合雲端慣例的工作分支（cursor/<name>-<suffix>），禁止在 main／master 上直接開發或推送。使用時機：Cloud／Background Agent 開工前、系統指示要求 cursor/ 前綴分支、或使用者說「開雲端分支」「cloud agent 分支」。本機依 JIRA 開分支請用 /new-branch-feature。Reachable by /pr-delivery、/next-package。
+description: 為 Cursor Background／Cloud Agent 建立符合雲端慣例的工作分支（cursor/<name>-<suffix>），禁止在 main／master 上直接開發或推送。使用時機：Cloud／Background Agent 開工前、系統指示要求 cursor/ 前綴分支、或使用者說「開雲端分支」「cloud agent 分支」。本機依 JIRA 開分支請用 /new-branch-feature。Reachable by /pr-delivery、/next-package、/package-loop。
 ---
 
 # 建立 Cloud Agent 分支（New Branch for Cloud Agent）
@@ -70,10 +70,11 @@ cursor/<descriptive-name>-<suffix>
 3. **選定 base 並同步**
    - Base 預設為遠端預設主幹（常見 `main`，否則 `master`；專案慣例是 `develop` 則從其指示）。
    - `git fetch origin <base>`（網路失敗可重試），再 `git checkout <base>` 並快轉到 `origin/<base>`（或 `git pull`）。
-   - 工作區有未提交變更且會阻擋切換 → 先 stash 或請示使用者，不要丟棄他人／未備份的工作。
+   - 工作區有未提交變更且會阻擋切換 → 先 `git stash push -u`，建好新分支後**立即** `git stash pop`（衝突就停下請示）；或請示使用者。不要丟棄他人／未備份的工作，也不要留下沒 pop 的 stash。
 
 4. **建立並切換**
-   - `git checkout -b cursor/<descriptive-name>-<suffix>`。
+   - 系統提示指定了開發分支名 → 用指定的名稱，不加 `cursor/` 前綴。
+   - 否則 `git checkout -b cursor/<descriptive-name>-<suffix>`。
    - 若分支名已存在：改換後綴或加短描述後重試；不要 force 刪別人的遠端分支。
 
 5. **確認結果**

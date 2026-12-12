@@ -1,6 +1,6 @@
 ---
 name: pr-delivery
-description: 將已完成的變更交付為 GitHub draft Pull Request，commit、push 並套用 PR 模板，禁止直推 main／master。使用時機：使用者說「幫我開 PR」「交付這次變更」「建立 pull request」，或 Cloud Agent 收尾。Reachable by /feature、/fix、/adjust、/refactor、/next-task（cloud 收尾）、/next-package（scaffold 與包尾）、/test-audit。
+description: 將已完成的變更交付為 GitHub draft Pull Request，commit、push 並套用 PR 模板，禁止直推 main／master。使用時機：使用者說「幫我開 PR」「交付這次變更」「建立 pull request」，或 Cloud Agent 收尾。Reachable by /feature、/fix、/adjust、/refactor、/next-task（cloud 收尾）、/next-package（scaffold 與包尾）、/package-loop、/test-audit。
 ---
 
 # PR 交付（PR Delivery）
@@ -37,6 +37,7 @@ description: 將已完成的變更交付為 GitHub draft Pull Request，commit�
 
 | 情境 | 是否執行本 skill |
 |------|------------------|
+| 目前分支有連續包標記（`git config --get "branch.$(git branch --show-current).package-loop"` 有值） | 載入 [package-loop.md](package-loop.md)，照該檔，優先於本表其他列 |
 | 明確偵測為 Cloud／Background Agent（見下方「環境判定」） | ✅ 自動執行 |
 | 使用者說「開 PR／交付／建立 pull request」 | ✅ 執行 |
 | 本機互動、僅完成功能、未提交付 | ❌ 不自動執行；可建議「需要的話可呼叫 `/pr-delivery`」 |
@@ -52,7 +53,7 @@ description: 將已完成的變更交付為 GitHub draft Pull Request，commit�
 
 ## 環境判定
 
-**雲端**（命中任一）：存在 `/exec-daemon/tmux.portal.conf`；系統提示自稱本回合是 Cloud／Background Agent（身分標示，不是「可以開 PR」）；本回合系統提示要求新分支為 `cursor/<name>-<suffix>`。
+**雲端**（命中任一）：存在 `/exec-daemon/tmux.portal.conf`；系統提示自稱本回合是 Cloud／Background Agent（身分標示，不是「可以開 PR」）；本回合系統提示要求新分支為 `cursor/<name>-<suffix>`；系統提示指定了本回合的開發分支（例如 Claude Code 雲端）。
 
 **本機**：以上皆非。不確定 → 本機。
 
@@ -66,6 +67,7 @@ description: 將已完成的變更交付為 GitHub draft Pull Request，commit�
 
 1. `git status -sb`、`git branch --show-current`、`git rev-parse --abbrev-ref HEAD`。
 2. **目前分支不得是** `main`／`master`（若專案主幹是 `develop` 且政策禁止直推，亦同）。若在主幹：
+   - Cloud／Background 且系統提示指定了開發分支 → 切到該指定分支（不存在就從目前 HEAD 建立），再繼續。
    - Cloud／Background 且有未提交／未推送變更 → 先呼叫 `/new-branch-cloud-agent`，再繼續。
    - 本機互動且有 JIRA → **停止**，請使用者手動執行 `/new-branch-feature`（user-invoked，本 skill 不可代呼），完成後再重跑本 skill。
    - 無法安全開分支 → 停止並說明，不要 push 主幹。
@@ -195,6 +197,7 @@ git push -u origin HEAD
 | `/new-branch-cloud-agent` | Cloud／Background 開 `cursor/<name>-<suffix>`；在主幹上被攔截時優先用 |
 | `/next-task` | Epic 或 sprint 收尾時建議（或於 Cloud 執行）本 skill；中途單任務循環不自動開 PR |
 | `/next-package` | 僅交付＝scaffold 時，確認後迴圈前開同一張 draft；迴圈中／包尾只更新那張。本機不開 PR 不呼叫本 skill |
+| `/package-loop` | 連續包分支上由它呼叫「連續包同步」「連續包收尾」；細節見 [package-loop.md](package-loop.md) |
 
 ---
 

@@ -7,9 +7,9 @@
 | 情況 | 動作 |
 |---|---|
 | Test-First **測試準備**任務（任務檔明載「預期紅燈」／「因功能尚未實作而預期失敗」） | 單跑新增測試，確認因**功能未實作**而紅；記錄路徑與失敗訊息 → C2 的 PREPARED 分支 |
-| 其他 | 跑受影響測試至全過；失敗則呼叫 `/fix` 至通過或 `/fix` 暫停轉達 |
+| 其他 | 跑受影響測試至全過，**但排除預期紅燈檔**（追蹤目錄中結論為 PREPARED、且依賴它的任務都還沒有驗收說明者所記錄的測試檔；它們刻意為紅，不呼叫 `/fix`）。**例外：當前任務本身依賴該 PREPARED 任務時，其測試檔不排除，必須轉綠**；其餘失敗則呼叫 `/fix` 至通過或 `/fix` 暫停轉達 |
 
-Runner：Jest `npx jest {path} --no-coverage`；Vitest `npx vitest run {path}`；Playwright 僅當任務要 E2E 且環境就緒。
+Runner：Jest `npx jest --ci {path} --no-coverage`；Vitest `CI=true npx vitest run {path}`（`--ci`／`CI=true` 避免自動寫入新 snapshot 而空過）；Playwright 僅當任務要 E2E 且環境就緒。
 
 以任務檔文字判斷 Test-First 準備，不以「現在紅燈」反推。
 

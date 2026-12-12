@@ -26,7 +26,6 @@
 - 同一 Phase（README 驅動型）
 - 同一「相關功能」欄
 - US 正文有共用路徑線索（同一目錄／元件名）
-- 走訪順序上相鄰
 
 ### 1.4 禁止同包
 
@@ -53,7 +52,6 @@
 | 1 件 | package 即該件；仍走 gate → 交付前置 → 一圈 `/next-task` |
 | 2–5 件 | 出示 |
 | 超過 5 件 | 出示，gate 卡片寫超額理由（1.2 成對無法拆、同一 Phase 硬依賴鏈） |
-| 種子後沒有 1.2／1.3 訊號 | 建議 `/next-task` 並停止 |
 
 「為何同包」對應 1.2 或 1.3。「切斷理由」對應 1.5（剩餘必要項皆同一 1.3 切片 → 寫「無切斷：剩餘必要項同切片」）。
 
@@ -78,6 +76,7 @@
 | Cloud Agent 檔案 | 存在 `/exec-daemon/tmux.portal.conf` |
 | 系統自稱 | 系統提示寫明本回合是 Cloud／Background Agent（身分標示，不是「可以開 PR」） |
 | 雲端分支慣例 | 本回合系統提示要求新分支為 `cursor/<name>-<suffix>` |
+| 指定開發分支 | 系統提示指定了本回合的開發分支（例如 Claude Code 雲端；分支名通常是 `claude/…`） |
 
 **本機**：上表皆未命中。
 
@@ -99,12 +98,13 @@
 
 | 狀態 | 動作 |
 |---|---|
-| 雲端，目前主幹 | 計畫：確認後 `/new-branch-cloud-agent`；名稱取自 ticket 或切片（如 `sprd-1336-phase0`） |
+| 雲端，系統提示指定了開發分支 | 使用該分支（本機不存在就從目前 HEAD 建立）；不呼叫 `/new-branch-cloud-agent`，不另取名 |
+| 雲端，目前主幹（沒有指定開發分支） | 計畫：確認後 `/new-branch-cloud-agent`；名稱取自 ticket 或切片（如 `sprd-1336-phase0`） |
 | 已在本 package 對應的 `cursor/…` 或 `feature/{TICKET}` | 沿用 |
 | 雲端，目前 `cursor/…` 但主題／舊 PR 對不上 | 計畫：確認後從主幹另開 |
 | 本機，目前主幹 | 計畫：請使用者 `/new-branch-feature {JIRA}`；確認後若仍在主幹則停在 Step 4 |
 | 本機，已在對應 `feature/{TICKET}` | 沿用 |
-| 工作區髒且會擋切換 | stash 或請示 |
+| 工作區髒且會擋切換 | stash（建好分支後立即 pop）或請示 |
 | 交付＝scaffold，同分支已有 PR 且主題是本 package | Step 4 更新那張 |
 | 交付＝scaffold，同分支已有 PR 但主題對不上 | 當「對不上」另開 |
 | 交付＝本機不開 PR | 不管有沒有舊 PR，都不新建、不更新 |
@@ -215,11 +215,11 @@ scaffold 的「跳過 change-report」由 `/pr-delivery` 執行；空 commit 訊
 
 → 1.2 必須同包。即使中間夾 1.5 換 Phase，1.7 仍納入實作。
 
-### 5.3 無 1.3 訊號
+### 5.3 無 1.3 訊號（種子單獨成包）
 
 種子是「購物車折抵」，下一件是另一頁「會員頭像」，無共用 Phase／相關功能／路徑。
 
-→ 建議 `/next-task`。
+→ 1.5 切斷，package 即種子一件（1.6「1 件」），仍走 gate。
 
 ### 5.4 本機在主幹、只說整包
 
@@ -236,3 +236,26 @@ scaffold 的「跳過 change-report」由 `/pr-delivery` 執行；空 commit 訊
 ### 5.7 誤判更正
 
 卡片寫了雲端，使用者回「這是本機、不要開 PR」→ 改為本機不開 PR 再繼續；已誤開的 draft 不要當成本包必須維持。
+
+---
+
+## 六、受 `/package-loop` 編排
+
+呼叫者是 `/package-loop`（附【編排註記】）時，Step 0 導到本節。註記格式與狀態定義見 [package-loop/SKILL.md](../package-loop/SKILL.md)。
+
+| 項目 | 受編排時 |
+|---|---|
+| 追蹤目錄 | 用註記中的路徑，不呼叫 `/resolve-tracking-dir` |
+| Step 2、3、4 | 略過：不判定環境與分支、不出示卡片、不 scaffold |
+| Step 5 | 照常 loop，呼叫 `/next-task` 時把註記原文附上；不 push、不更新 PR |
+| 4.2 中止 | 照常判定，回傳時寫明命中哪一列 |
+| Step 6 | 開頭先確認 `package-loop/SKILL.md` 全文在脈絡中；只回傳結果 |
+
+**回傳**：第一行固定寫「回 /package-loop Step 5；脈絡沒有 package-loop/SKILL.md 全文就先讀它」。結果依 [resolve-tracking-dir/reference.md](../resolve-tracking-dir/reference.md)「二、文件形態判讀」的走訪，恰好一種：
+
+1. **本包完成**：鎖定 ID 清單與每個 ID 的結論
+2. **包內中止**：命中 4.2 哪一列，每個已處理 ID 的結論
+3. **全部完成**：走訪後沒有任何未完成任務。可後補的 P1／P2 仍算未完成（受編排時照常切包做掉；與 `resolve-tracking-dir` 2.3「不擋收尾」不同，因此 `/package-loop` 找目錄不只靠它）
+4. **無可動工**：走訪找不到可動工任務，但仍有未完成任務；逐項列出原因（依賴卡住、需簽核、已驗收未通過）
+
+每種結果都附上每個已處理 ID 被分派的技能（`/feature`、`/fix` 等）。

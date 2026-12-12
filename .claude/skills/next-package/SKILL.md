@@ -1,6 +1,6 @@
 ---
 name: next-package
-description: "Package related unfinished US and loop /next-task. Cloud or 同一 PR: one draft. Use when the user wants 整包 or 同一 PR."
+description: "Package related unfinished US and loop /next-task. Cloud or 同一 PR: one draft. Use when the user wants 整包 or 同一 PR. Reachable by /package-loop."
 ---
 
 # Next Package
@@ -14,6 +14,7 @@ description: "Package related unfinished US and loop /next-task. Cloud or 同一
 | 已知道要改什麼 | `/adjust`／`/feature`／`/refactor` |
 | 只要開 PR／變更摘要 | `/change-report`／`/pr-delivery` |
 | 尚未拆 User Story | `/user-stories` |
+| 要連續做完整個目錄（每包 commit、push） | `/package-loop`（手動） |
 
 ---
 
@@ -23,6 +24,8 @@ description: "Package related unfinished US and loop /next-task. Cloud or 同一
 
 | 對話狀態 | 動作 |
 |---|---|
+| 呼叫者是 `/package-loop`（附編排註記） | 本回合脈絡沒有 `../package-loop/SKILL.md` 全文時先讀它（讀不到 → 停止，請使用者重打 `/package-loop`）；再載入 [reference.md](reference.md)「六」，照該節走 |
+| 目前分支有連續包標記（`git config --get "branch.$(git branch --show-current).package-loop"` 有值） | 停止，提示改用 `/package-loop`，或 `git config --unset "branch.$(git branch --show-current).package-loop"` 清除後再跑 |
 | package 已鎖定、gate 已過、scaffold 已有 URL | Step 5 |
 | package 已鎖定、gate 已過、應 scaffold 但尚無 URL | Step 4 |
 | package 已鎖定、gate 已過、本機不開 PR、已在工作分支 | Step 5 |
@@ -39,7 +42,7 @@ description: "Package related unfinished US and loop /next-task. Cloud or 同一
 
 ### Step 1：切 package
 
-1. 呼叫 `/resolve-tracking-dir`。
+1. 呼叫 `/resolve-tracking-dir`（受編排時略過：追蹤目錄取自註記）。
 2. 載入 [reference.md](reference.md)「一、切 package」，沿 [resolve-tracking-dir/reference.md](../resolve-tracking-dir/reference.md)「二、文件形態判讀」的走訪順序生長。
 
 **完成條件**：已列出 package（每個入包 ID 有「為何同包」；種子之後每一件候選皆入包或帶 1.4／1.5 理由；N>5 時有超額理由），或已停止並回報原因。
@@ -87,6 +90,8 @@ description: "Package related unfinished US and loop /next-task. Cloud or 同一
 ---
 
 ### Step 6：包尾
+
+受編排（呼叫者是 `/package-loop`）→ 先確認本回合脈絡有 `../package-loop/SKILL.md` 全文（沒有就先讀；讀不到就停止請使用者重打 `/package-loop`），再只依 [reference.md](reference.md)「六」回傳結果，不執行以下。
 
 呼叫 `/change-report`。交付＝scaffold → 再以一般模式呼叫 `/pr-delivery` 更新同一張 draft。交付＝本機不開 PR → 不呼叫 `/pr-delivery`；可提示需要的話再開。回報目錄、每個 ID 的結論、有則 PR URL、是否中止。
 

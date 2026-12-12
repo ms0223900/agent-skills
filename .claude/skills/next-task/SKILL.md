@@ -15,18 +15,18 @@ description: 選出下一個未完成任務並分派（每次只處理一個）�
 
 ### Step 1：Resolve 追蹤目錄
 
-呼叫 `/resolve-tracking-dir`（規則見該 skill）。
+呼叫 `/resolve-tracking-dir`（規則見該 skill）。呼叫端附了【編排註記】（來自 `/package-loop`）→ 直接用註記中的追蹤目錄，不呼叫。
 
 **完成條件**：已有恰好一個追蹤目錄，或已停下等使用者。
 
 ### Step 2：找出下一個可動工任務
 
-依 [resolve-tracking-dir/reference.md](../resolve-tracking-dir/reference.md)「二、文件形態判讀」走訪，取出**依賴已滿足**的第一個未完成任務；候選須用 `^#{2,4}\s*驗收說明` cross-check（已有驗收說明 → 視為完成，繼續找）。
+依 [resolve-tracking-dir/reference.md](../resolve-tracking-dir/reference.md)「二、文件形態判讀」走訪，取出**依賴已滿足**的第一個未完成任務；候選須用 `^#{2,4}\s*驗收說明` cross-check：已有驗收說明且整體結論為 PASS／PREPARED（舊檔沒有結論行也算）→ 視為完成，繼續找；結論為 PARTIAL／FAIL → 不算完成、不重做，列為「已驗收未通過」並繼續找。
 
 | 結果 | 動作 |
 |---|---|
 | 找到可動工任務 | 進入 Step 3 |
-| 全部因依賴卡住 | 回報卡住清單；停止 |
+| 全部因依賴卡住，或只剩已驗收未通過任務 | 回報卡住清單與已驗收未通過清單；停止 |
 | 需人工／PM 決策（`[⚠️]`／`[❌]` 且註明 PO／PM 簽核） | 回報待確認事項；停止 |
 
 **完成條件**：已鎖定一個可動工任務檔，或已停止並回報原因。

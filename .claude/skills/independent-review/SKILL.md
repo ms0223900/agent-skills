@@ -1,6 +1,6 @@
 ---
 name: independent-review
-description: 對指定標的（plan、未 commit 變更、commit range、一組檔案）進行批判型獨立審查，開全新無記憶的 sub-agent 重建脈絡並自我質疑找錯，只產出報告不改檔案。使用時機：使用者要求「獨立 review」「找人 review 一下」「批判性檢查」，尤其大規模重構、無文件可對照、或複雜演算法邏輯的新功能。Reachable by /ticket-to-ai-spec、/test-audit。
+description: 對指定標的（plan、未 commit 變更、commit range、一組檔案）進行批判型獨立審查，開全新無記憶的 sub-agent 重建脈絡並自我質疑找錯，只產出報告不改檔案。使用時機：使用者要求「獨立 review」「找人 review 一下」「批判性檢查」，尤其大規模重構、無文件可對照、或複雜演算法邏輯的新功能。Reachable by /review-fix、/package-loop（每包審查）、/test-audit。
 ---
 
 # 獨立 Review Workflow
@@ -17,7 +17,7 @@ description: 對指定標的（plan、未 commit 變更、commit range、一組�
 
 **用**：使用者明確要求「獨立 review」「幫我批判性檢查一下」「找人重新看一遍」，通常發生在一段實作/修改**收尾後、宣告完成前**的最後一道關卡。
 
-- 也適用於**尚未開始實作**的標的：`/ticket-to-ai-spec` 產出 spec 後會自動呼叫本 skill，此時審查標的是「剛產出的 spec 文件」而非「已完成的修改」——沒有 diff 可看，改成讓 sub-agent 帶著 spec 提到的 Impacted Areas/Technical Boundaries 去現有程式碼裡查證假設是否成立、有沒有既有 bug 會擋住之後的驗收（詳見 Step 0/Step 2 的對應說明）。
+- 也適用於**尚未開始實作**的標的：`/ticket-to-ai-spec` 產出 spec 後會經 `/review-fix` 呼叫本 skill，此時審查標的是「剛產出的 spec 文件」而非「已完成的修改」——沒有 diff 可看，改成讓 sub-agent 帶著 spec 提到的 Impacted Areas/Technical Boundaries 去現有程式碼裡查證假設是否成立、有沒有既有 bug 會擋住之後的驗收（詳見 Step 0/Step 2 的對應說明）。
 
 **不用（改用其他 skill）**：
 
@@ -136,6 +136,7 @@ description: 對指定標的（plan、未 commit 變更、commit range、一組�
 
 ## 與其他 skill 的關係
 
+- 標的是文件、且想自動修文件本身的錯 → `/review-fix`（它會呼叫本 skill 再修正並驗證）。
 - 本 skill 產出的報告如果確認需要修正，接續怎麼修**依標的類型而定**，本 skill 本身**不越界動手**：
   - 標的是**產品程式碼**（Vue/Nuxt/Next 等專案）→ 呼叫 `/fix`（工具鏈錯誤/邏輯錯誤修正）、`/feature`（功能性調整）、`/refactor`（重構）、`/adjust`（既有功能補充調整）。
   - 標的是 **skill／文件本身**（例如 `.claude/skills/` 下的 `SKILL.md`/`reference.md`，或一份 plan/spec 文件）→ `/fix`／`/feature`／`/adjust` 的守備範圍是產品程式碼，並不適用；直接請 Claude 動手編輯對應文件即可，若是要把一整批任務收尾後的經驗收斂進 Playbook/Skill/CLAUDE.md 才用 `/distill-playbook`。
