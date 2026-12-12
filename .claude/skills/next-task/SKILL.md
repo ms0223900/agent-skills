@@ -21,7 +21,7 @@ description: 選出下一個未完成任務並分派（每次只處理一個）�
 
 ### Step 2：找出下一個可動工任務
 
-依 [resolve-tracking-dir/reference.md](../resolve-tracking-dir/reference.md)「二、文件形態判讀」走訪，取出**依賴已滿足**的第一個未完成任務；候選須用 `^#{2,4}\s*驗收說明` cross-check（已有驗收說明 → 視為完成，繼續找）。
+依 [resolve-tracking-dir/reference.md](../resolve-tracking-dir/reference.md)「二、文件形態判讀」走訪，取出**依賴已滿足**的第一個未完成任務；候選須用 `^#{2,4}\s*驗收說明` cross-check：已有驗收說明且整體結論為 PASS／PREPARED（舊檔沒有結論行也算）→ 視為完成，繼續找；結論為 PARTIAL／FAIL → 不算完成、不重做，列為「已驗收未通過」並繼續找。
 
 | 結果 | 動作 |
 |---|---|

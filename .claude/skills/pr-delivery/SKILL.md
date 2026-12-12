@@ -52,7 +52,7 @@ description: 將已完成的變更交付為 GitHub draft Pull Request，commit�
 
 ## 環境判定
 
-**雲端**（命中任一）：存在 `/exec-daemon/tmux.portal.conf`；系統提示自稱本回合是 Cloud／Background Agent（身分標示，不是「可以開 PR」）；本回合系統提示要求新分支為 `cursor/<name>-<suffix>`。
+**雲端**（命中任一）：存在 `/exec-daemon/tmux.portal.conf`；系統提示自稱本回合是 Cloud／Background Agent（身分標示，不是「可以開 PR」）；本回合系統提示要求新分支為 `cursor/<name>-<suffix>`；系統提示指定了本回合的開發分支（例如 Claude Code 雲端）。
 
 **本機**：以上皆非。不確定 → 本機。
 
@@ -66,6 +66,7 @@ description: 將已完成的變更交付為 GitHub draft Pull Request，commit�
 
 1. `git status -sb`、`git branch --show-current`、`git rev-parse --abbrev-ref HEAD`。
 2. **目前分支不得是** `main`／`master`（若專案主幹是 `develop` 且政策禁止直推，亦同）。若在主幹：
+   - Cloud／Background 且系統提示指定了開發分支 → 切到該指定分支（不存在就從目前 HEAD 建立），再繼續。
    - Cloud／Background 且有未提交／未推送變更 → 先呼叫 `/new-branch-cloud-agent`，再繼續。
    - 本機互動且有 JIRA → **停止**，請使用者手動執行 `/new-branch-feature`（user-invoked，本 skill 不可代呼），完成後再重跑本 skill。
    - 無法安全開分支 → 停止並說明，不要 push 主幹。

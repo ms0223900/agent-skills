@@ -1,6 +1,6 @@
 # Spec：技能串接工作流（`/review-fix`、`/package-loop`）
 
-> 狀態：第六版草稿（已處理第五輪審查）。本檔只描述要做什麼與驗收條件，不是技能本體。
+> 狀態：最終規劃版（第六版＋前置修正；審查歷程與未決項見第 9 節）。本檔只描述要做什麼與驗收條件，不是技能本體。
 > 範圍：本 repo 的 `.claude/skills/`、`README.md`。不含任何專案程式碼。
 
 ---
@@ -57,7 +57,6 @@ repo 內已有兩個串接前例，本 spec 沿用：
 | `.claude/skills/next-package/SKILL.md` | Step 0 兩列；Step 6 完成條件；「何時改用」表 |
 | `.claude/skills/next-package/reference.md` | 新增「六、受 `/package-loop` 編排」 |
 | `.claude/skills/next-task/SKILL.md` | Step 1 用註記中的目錄 |
-| `.claude/skills/next-task/close-loop.md` | C1 一句：註記帶預期紅清單時排除這些測試檔 |
 | 下列技能的 description「Reachable by」 | 加 `/package-loop`：`next-package`、`pr-delivery`、`change-report`、`us-acceptance-check`、`resolve-tracking-dir`、`new-branch-cloud-agent`、`independent-review` |
 | `.claude/skills/pr-delivery/SKILL.md`、新增 `pr-delivery/package-loop.md` | 觸發表最上方一列指標；「與其他 skill 的關係」一列 |
 | `.claude/skills/refactor-scan/SKILL.md` | 開頭一句標記判定 |
@@ -65,6 +64,18 @@ repo 內已有兩個串接前例，本 spec 沿用：
 | `README.md` | 安裝群組（含 `ticket-to-ai-spec` 群組加 `review-fix`）、技能表（含手動標示）、建議鏈結 |
 
 不動：`wrap-up`、`/feature`、`/fix`、`/adjust`、`/refactor`、`/independent-review` 流程本體；`resolve-tracking-dir`、`new-branch-cloud-agent`、`change-report`、`us-acceptance-check` 只改 description 的 Reachable by；`close-loop.md` 只加 C1 那一句。
+
+### 0.4 前置修正（既有技能，已隨本 PR 完成）
+
+審查中發現、且會影響連續包正確性的既有技能缺陷，已先修正；新技能的實作以修正後的行為為前提：
+
+| # | 修正 | 檔案 |
+|---|---|---|
+| 1 | 「完成」的定義統一：已有驗收說明且整體結論為 PASS／PREPARED（舊檔沒有結論行也算）才算完成；PARTIAL／FAIL 不算完成、不重做，列為「已驗收未通過」 | `next-task/SKILL.md`、`resolve-tracking-dir/reference.md` |
+| 2 | close-loop C1 排除預期紅燈檔（PREPARED 且依賴它的任務都還沒驗收者），不對刻意紅的測試呼叫 `/fix`；Jest 加 `--ci`、Vitest 加 `CI=true` | `next-task/close-loop.md` |
+| 3 | 認得 Claude Code 雲端：「系統提示指定開發分支」算雲端訊號、使用指定分支；`claude/` 分支可比對 token；`new-branch-cloud-agent` 遵從指定名稱；stash 後立即 pop | `next-package/reference.md`、`pr-delivery/SKILL.md`、`new-branch-cloud-agent/SKILL.md`、`resolve-tracking-dir/reference.md` |
+| 4 | 切包規則一致：移除「走訪順序上相鄰」訊號與「無訊號 → 建議 /next-task」列；種子沒有夥伴就單件成包 | `next-package/reference.md` |
+| 5 | `/user-stories` 存檔路徑與檔名（`docs/user-stories/<slug>/US-NNN-…md`）符合合法目錄規則；「四個欄位」改正為五個 | `user-stories/SKILL.md` |
 
 ---
 
@@ -107,12 +118,11 @@ git config --unset branch.<分支名>.package-loop        # 清除
 ```text
 【編排註記】本回合受 /package-loop 編排。
 追蹤目錄：<追蹤目錄>
-預期紅清單：<測試檔路徑，逗號分隔；沒有寫「無」>
 ```
 
 - `/next-package` 只有在**呼叫者是 `/package-loop`** 時才算受編排；使用者直接打 `/next-package` 一律不算。
-- 受編排的 `/next-package` 呼叫 `/next-task` 時把註記原文往下附。`/next-task` 用它取追蹤目錄；close-loop C1 跑測試時排除預期紅清單中的檔案（避免對刻意紅的測試呼叫 `/fix`）。
-- **預期紅清單**（定義只在這裡）：追蹤目錄中整體結論為 PREPARED 的任務，只要**沒有任何依賴它的任務已有驗收說明**，它驗收說明記錄的測試檔就在清單中。依賴它的任務一旦有驗收說明（任何結論），它的測試就照一般規則必須綠。
+- 受編排的 `/next-package` 呼叫 `/next-task` 時把註記原文往下附。`/next-task` 只用它取追蹤目錄。
+- **預期紅清單**（定義只在這裡；close-loop C1 已原生排除它，見 0.4；5.7 第 2 條引用）：追蹤目錄中整體結論為 PREPARED 的任務，只要**沒有任何依賴它的任務已有驗收說明**，它驗收說明記錄的測試檔就在清單中。依賴它的任務一旦有驗收說明（任何結論），它的測試就照一般規則必須綠。
 
 ### 2.3 包 commit
 
@@ -261,7 +271,7 @@ Step 1 與 Step 4 產生的每一條 finding 都恰好在 3.7 的一個清單；
 | 1 整理狀態 | 照 5.5 逐項 | 5.5 每項都有結果 |
 | 2 確認卡 | 出示：追蹤目錄、base、找回的連續包與已做的分支動作、已處理與未完成的任務、未收進包的內容、PARTIAL／FAIL 任務、5.2 選項值、終止條件摘要、「每包內容由 `/next-package` 依序切出，執行前不再個別確認」 | 等候確認時：無 commit、無 push、無 PR、未呼叫 `/next-package`、未設標記。確認用語同 `/next-package` Step 3；啟動那則已含 `/next-package` Step 0 的略過用語且卡上沒有待選項目 → 卡片照樣出示，直接 Step 3 |
 | 3 開工 | ① 需要時開分支或切換（5.5 第 2、5 項）② 設標記 ③ 使用者選了「重新驗收」→ 對那些任務跑 `/us-acceptance-check` 並照 close-loop C4 回填；結果仍為 FAIL → 中止 ④ 有未 push 的 commit → push（照 5.6 push 規則）⑤ 同步 PR（5.9） | 在非主幹分支、已設標記；或已暫停／中止 |
-| 4 一包 | 呼叫 `/next-package`，附編排註記（含當下計算的預期紅清單） | 回傳 6.2 的四種結果之一，或下層暫停 |
+| 4 一包 | 呼叫 `/next-package`，附編排註記 | 回傳 6.2 的四種結果之一，或下層暫停 |
 | 5 commit 前檢查 | 照 5.6 決定要不要 commit；要 commit → `git add -A` 後照 5.7 | 已決定 commit 或不 commit；要 commit 時全過或命中中止 |
 | 6 commit、push、PR | **分支守衛**：目前分支不是主幹、且標記等於追蹤目錄，否則停止。包 commit（2.3）→ push（5.6 push 規則）→ 同步 PR（5.9） | push 成功或已照 5.6 處理；PR 已同步或已記錄無法建立的原因 |
 | 7 下一包 | 照 5.6 的「之後」欄 | 已決定下一步 |
@@ -390,7 +400,6 @@ Step 1 與 Step 4 產生的每一條 finding 都恰好在 3.7 的一個清單；
 ### 6.1 `/next-task`
 
 - Step 1：呼叫端附了編排註記 → 直接用註記中的追蹤目錄。
-- close-loop C1 加一句：「呼叫端附了編排註記且預期紅清單不是『無』→ 跑測試時排除清單中的檔案；它們失敗不呼叫 `/fix`」。
 
 ### 6.2 `/next-package`
 
@@ -408,7 +417,6 @@ reference「六、受 `/package-loop` 編排」：
 |---|---|
 | 追蹤目錄 | 用註記中的路徑，不呼叫 `/resolve-tracking-dir` |
 | Step 2、3、4 | 略過：不判定環境與分支、不出示卡片、不 scaffold |
-| 1.6「種子後沒有同包訊號」 | 種子單獨成包，照常執行 |
 | Step 5 | 照常 loop，呼叫 `/next-task` 時附註記；不 push、不更新 PR |
 | 4.2 中止 | 照常判定，回傳時寫明命中哪一列 |
 | Step 6 | 只回傳結果 |
@@ -479,7 +487,6 @@ reference「六、受 `/package-loop` 編排」：
 - [ ] AC-L5：5.6 表格八列由上而下取第一個命中；FAIL 一律不 commit；任務做到一半的中止不 commit；push 被拒的合併條件（多出的 commit 不在 base 上、無衝突）；中止時可能被回收的環境自動推 `wip`；暫停前同樣推 `wip`。
 - [ ] AC-L5b：Step 6、Step 8 與暫停後續跑都先過分支守衛（非主幹、標記等於目錄）；沒有 remote 時不 push。
 - [ ] AC-L6：5.7 七條都在：本包 ID 只從追蹤目錄底下驗收說明的變動推導、預期紅清單照 2.2（依賴任務有驗收說明即移出）且分開跑、lint／typecheck 有錯才和起點比對（多重集合、不含行號、起點沒有的檔錯誤為零）、跑完檢查沒改檔；docs-only 的包 commit 用 `Package-IDs: -`。
-- [ ] AC-L6b：預期紅清單經編排註記傳到 close-loop C1 並被排除。
 - [ ] AC-L7：Step 8 完成條件驗證標記已清除。
 - [ ] AC-L8：trailer 讀取用 `%(trailers:...)` 加字串相等，不用 regex。
 - [ ] AC-L9：同步 PR 只有一處定義（5.9），Step 3、6、8 都呼叫它。
@@ -487,8 +494,8 @@ reference「六、受 `/package-loop` 編排」：
 **被呼叫端**
 
 - [ ] AC-N1：`/next-package` SKILL.md 只有 6.2 列的三處改動；受編排的差異只在 reference「六」。
-- [ ] AC-N2：`/next-package`、`/next-task`（含 close-loop C1）、`/pr-delivery`、`/refactor-scan` 新增的文字都以「呼叫者是 `/package-loop`／附編排註記」或「有連續包標記」為條件；既有規則文字未被改寫。
-- [ ] AC-N3：`/next-package` 受編排時 1.6 無同包訊號 → 單件成包；回傳四種結果之一，並附每個 ID 的分派技能。
+- [ ] AC-N2：`/next-package`、`/next-task`、`/pr-delivery`、`/refactor-scan` 新增的文字都以「呼叫者是 `/package-loop`／附編排註記」或「有連續包標記」為條件；既有規則文字未被改寫。
+- [ ] AC-N3：`/next-package` 受編排時回傳四種結果之一，並附每個 ID 的分派技能。
 - [ ] AC-N4：`pr-delivery/package-loop.md` 涵蓋 6.3 表四種呼叫情況；使用者本人要求包含自然語言；收尾模式不 commit、不 push、不因本機未要求而停。
 - [ ] AC-N5：`/refactor-scan` 只在其他技能呼叫時被擋。
 - [ ] AC-N6：`/independent-review` 三處照 6.5。
@@ -505,7 +512,7 @@ reference「六、受 `/package-loop` 編排」：
 
 - [ ] T1：本機，3 個任務的目錄，跑完整個連續包；每包一個包 commit、標記收尾時清除。
 - [ ] T2：中途中止（製造一個 FAIL），重打 `/package-loop`：確認卡列出未收進包的內容，FAIL 任務只有「重新驗收／停止」；手動修好後重新驗收 PASS → 繼續。
-- [ ] T3：Test-First 成對、實作在下一包：第一包的預期紅清單生效、中間任務的 C1 不對它呼叫 `/fix`；第二包實作驗收為 PARTIAL 時仍能 commit 並停在「待人工確認」。
+- [ ] T3：Test-First 成對、實作在下一包：第一包的預期紅清單生效、中間任務的 C1 不對它呼叫 `/fix`（0.4 的前置修正）；第二包實作驗收為 PARTIAL 時仍能 commit 並停在「待人工確認」。
 - [ ] T4：Claude Code 雲端：中止時自動推 `wip`；新 session（不同指定分支）接手後繼續，且 `wip` 內容併進下一包。
 - [ ] T5：對話壓縮後（自動壓縮或使用者打「繼續」）：`/next-package` 先讀 `package-loop/SKILL.md`，不重新出示確認卡，接著做下一包。
 - [ ] T6：Stop hook 自動 commit 半包後，下一個包 commit 正確涵蓋它。
@@ -527,7 +534,22 @@ reference「六、受 `/package-loop` 編排」：
 | R6 | 下層每件仍會跑一次 `/change-report` | 只是報告；接受 |
 | R7 | 「loop /next-package」可能觸發內建 `/loop` | README 與 `/next-package`「何時改用」表指向 `/package-loop` |
 | R8 | 中止後標記仍在，其他技能的自動交付會被擋 | 中止回報寫明：重打 `/package-loop`，或 `git config --unset` 清除；使用者本人要求的交付不受影響 |
-| R9 | 既有缺口：`/user-stories` 的檔名不一定符合 `resolve-tracking-dir` 合法目錄規則 | 另案 |
+| R9 | （已解決）`/user-stories` 的路徑與檔名現在符合 `resolve-tracking-dir` 合法目錄規則 | 見 0.4 |
 | R10 | 「已結案」用 base 上的驗收說明判斷，可能誤判（例如 base 上有人手動補了驗收說明） | 每種找回結果都有「開新連續包」選項 |
 | R11 | 可能被回收的環境自動推 `wip`，PR 上會出現半成品 commit | 只推到連續包分支；PR 為 draft；下一個包 commit 會涵蓋它 |
 | R12 | `/fix` 暫停被視為中止，使用者回答後要重打 | 沿用 `/next-package` 4.2；中止回報寫明 |
+
+---
+
+## 9. 審查歷程與未決項
+
+### 9.1 歷程
+
+- 共 5 輪獨立審查（每輪 2–3 位全新、唯讀的 sub-agent；含情境走查、writing-great-skills 設計審查、上輪修正驗證）。第 1–4 輪各發現數個 P0 與十餘個 P1；第 5 輪 P0 降為 2 個（預期紅清單死結、繼續 FAIL 任務的死結），P1 約 12 個，皆已在第六版修正。
+- 第六版（含前置修正）**尚未**經第 6 輪獨立審查（審查額度用盡；使用者決定審查先到此為止）。實作時建議先對新技能檔跑一次 `/independent-review`。
+
+### 9.2 已知未決（實作時處理或另案）
+
+- 第六版修正未經驗證，可能引入新的邊角問題；重點在 5.5（找回與接手）、5.6（push 被拒的合併條件，需實測 `rev-list` 比對）、5.7（Vitest `--passWithNoTests` 與 `related` 的行為）。
+- `package-loop/SKILL.md` 預估仍偏長（約 150–190 行）；實作時依 5.1 把低頻細節下放 reference。
+- 既有技能的 P2（另案）：PREPARED 驗收說明缺 `**整體結論**` 行（本 spec 已容忍 `PREPARED：` 格式）；README 標記 FAIL 寫 `[ ]` 與文件定義的 `[❌]` 不一致、🔍 寫 `[⚠️]` 與 `[🔍]` 不一致；`us-acceptance-check` 預設目標只含 `US-*.md`；README 安裝群組缺 `us-acceptance-check`；`pr-delivery` 開 PR 先試 `gh pr create`（Claude Code 雲端 GraphQL 被拒，應先試 REST）；`refactor-scan` 會在 `/next-package` 包中詢問使用者；數個 description 超過 400 字；`.claude` 與 `.agents` 重複存放 writing-great-skills。
