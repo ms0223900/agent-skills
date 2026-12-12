@@ -202,7 +202,8 @@ dev/shared/
 ├── test-value-gate.source.md # 測試把關：四題、垃圾清單、保留標準
 └── test-red-handling.source.md # 既有測試變紅、回歸測試、取得改動前的結果
 scripts/
-└── sync-shared-refs.sh       # 把來源鋪進各 skill 的 reference*.md
+├── sync-shared-refs.sh       # 把來源鋪進各 skill 的 reference*.md
+└── lint-skills.mjs           # 檢查 skill frontmatter、連結與技能引用
 ```
 
 每個 skill 是一個目錄，至少包含 `SKILL.md`（YAML frontmatter + 指示）。Skills CLI 會自動發現 `.claude/skills/`。`grill-me`／`grilling`／`security-audit` 以 vendored copy 形式放在 `.claude/skills/`，勿在 repo 根目錄為它們建立 `skills-lock.json` 條目，否則 Skills CLI 會把它們從可安裝清單排除。`writing-great-skills` 則經 `skills-lock.json` 由上游安裝。
@@ -213,3 +214,10 @@ scripts/
 2. 用自然語言觸發 model-invoked skills，例如「下一個任務」「整包同一 PR」「幫我寫這個 util 的單元測試」「驗收 US-XXX」。
 3. 收尾類請手動呼叫 `/wrap-up` 再選子 skill。公開上線或對外宣傳前的漏洞盤點請手動呼叫 `/security-audit`（不要每個 PR／epic 自動跑）。
 4. 需要最新版時在該專案執行 `npx skills update`。
+
+## 開發
+
+```bash
+node scripts/lint-skills.mjs
+./scripts/sync-shared-refs.sh && git diff --exit-code
+```

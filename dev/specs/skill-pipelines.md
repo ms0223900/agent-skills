@@ -75,7 +75,7 @@ repo 內已有兩個串接前例，本 spec 沿用：
 | 2 | close-loop C1 排除預期紅燈檔（PREPARED 且依賴它的任務都還沒驗收者），不對刻意紅的測試呼叫 `/fix`；Jest 加 `--ci`、Vitest 加 `CI=true` | `next-task/close-loop.md` |
 | 3 | 認得 Claude Code 雲端：「系統提示指定開發分支」算雲端訊號、使用指定分支；`claude/` 分支可比對 token；`new-branch-cloud-agent` 遵從指定名稱；stash 後立即 pop | `next-package/reference.md`、`pr-delivery/SKILL.md`、`new-branch-cloud-agent/SKILL.md`、`resolve-tracking-dir/reference.md` |
 | 4 | 切包規則一致：移除「走訪順序上相鄰」訊號與「無訊號 → 建議 /next-task」列；種子沒有夥伴就單件成包 | `next-package/reference.md` |
-| 5 | `/user-stories` 存檔路徑與檔名（`docs/user-stories/<slug>/US-NNN-…md`）符合合法目錄規則；「四個欄位」改正為五個 | `user-stories/SKILL.md` |
+| 5 | `/user-stories` 存檔路徑與檔名符合合法目錄規則（已由 main 上的 #12 先行修正，本 PR 沿用） | `user-stories/SKILL.md` |
 
 ---
 

@@ -21,7 +21,7 @@ disable-model-invocation: true
 
 - 單一 TASK/US 剛完成 → 那是即時蒸餾，直接寫在該任務自己的「驗收說明」，不必呼叫本 skill
 - 想知道某個 US 的驗收條件是否通過 → 用 `us-acceptance-check`
-- 想知道某次重構邏輯有沒有跑掉 → 用 `refactor-review`
+- 想知道某次重構邏輯有沒有跑掉 → 用 `independent-review`
 
 ---
 
