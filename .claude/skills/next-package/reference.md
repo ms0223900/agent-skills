@@ -236,3 +236,26 @@ scaffold 的「跳過 change-report」由 `/pr-delivery` 執行；空 commit 訊
 ### 5.7 誤判更正
 
 卡片寫了雲端，使用者回「這是本機、不要開 PR」→ 改為本機不開 PR 再繼續；已誤開的 draft 不要當成本包必須維持。
+
+---
+
+## 六、受 `/package-loop` 編排
+
+呼叫者是 `/package-loop`（附【編排註記】）時，Step 0 導到本節。註記格式與狀態定義見 [package-loop/SKILL.md](../package-loop/SKILL.md)。
+
+| 項目 | 受編排時 |
+|---|---|
+| 追蹤目錄 | 用註記中的路徑，不呼叫 `/resolve-tracking-dir` |
+| Step 2、3、4 | 略過：不判定環境與分支、不出示卡片、不 scaffold |
+| Step 5 | 照常 loop，呼叫 `/next-task` 時把註記原文附上；不 push、不更新 PR |
+| 4.2 中止 | 照常判定，回傳時寫明命中哪一列 |
+| Step 6 | 開頭先確認 `package-loop/SKILL.md` 全文在脈絡中；只回傳結果 |
+
+**回傳**：第一行固定寫「回 /package-loop Step 5；脈絡沒有 package-loop/SKILL.md 全文就先讀它」。結果依 [resolve-tracking-dir/reference.md](../resolve-tracking-dir/reference.md)「二、文件形態判讀」的走訪，恰好一種：
+
+1. **本包完成**：鎖定 ID 清單與每個 ID 的結論
+2. **包內中止**：命中 4.2 哪一列，每個已處理 ID 的結論
+3. **全部完成**：走訪後沒有任何未完成任務。可後補的 P1／P2 仍算未完成（受編排時照常切包做掉；與 `resolve-tracking-dir` 2.3「不擋收尾」不同，因此 `/package-loop` 找目錄不只靠它）
+4. **無可動工**：走訪找不到可動工任務，但仍有未完成任務；逐項列出原因（依賴卡住、需簽核、已驗收未通過）
+
+每種結果都附上每個已處理 ID 被分派的技能（`/feature`、`/fix` 等）。

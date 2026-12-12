@@ -5,6 +5,8 @@ description: 判斷「這次改動＋前幾次相關改動」是否已到重構�
 
 # 重構時機掃描（Refactor Scan）
 
+目前分支有連續包標記（`git config --get "branch.$(git branch --show-current).package-loop"` 有值），且呼叫者是其他技能 → 不執行，回報一句「連續包進行中，已略過；收尾回報會建議重跑」；使用者本人要求時照常執行。
+
 **安裝依賴**：本 skill 透過相對路徑讀取 `resolve-tracking-dir`／`next-task`／`refactor`／`distill-playbook` 的參考檔；單裝時請一併帶上（見 repo README「安裝群組」），否則 Step 1／3 會找不到參考檔。
 
 ## 目標

@@ -15,7 +15,7 @@ description: 選出下一個未完成任務並分派（每次只處理一個）�
 
 ### Step 1：Resolve 追蹤目錄
 
-呼叫 `/resolve-tracking-dir`（規則見該 skill）。
+呼叫 `/resolve-tracking-dir`（規則見該 skill）。呼叫端附了【編排註記】（來自 `/package-loop`）→ 直接用註記中的追蹤目錄，不呼叫。
 
 **完成條件**：已有恰好一個追蹤目錄，或已停下等使用者。
 

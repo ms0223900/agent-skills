@@ -61,6 +61,16 @@ npx skills add ms0223900/agent-skills \
   --skill next-package --skill next-task --skill resolve-tracking-dir \
   --skill new-branch-cloud-agent --skill pr-delivery --skill change-report -y
 
+# package-loop 家族（連續跑 next-package，每包 commit／push；手動觸發）
+npx skills add ms0223900/agent-skills \
+  --skill package-loop --skill next-package --skill next-task --skill resolve-tracking-dir \
+  --skill new-branch-cloud-agent --skill pr-delivery --skill change-report \
+  --skill independent-review --skill us-acceptance-check -y
+
+# review-fix（審查並自動修文件本身的 P0/P1）；ticket-to-ai-spec／user-stories 要自動審查修正時一起裝
+npx skills add ms0223900/agent-skills \
+  --skill review-fix --skill independent-review -y
+
 # refactor-scan 家族
 npx skills add ms0223900/agent-skills \
   --skill refactor-scan --skill resolve-tracking-dir --skill next-task --skill refactor --skill distill-playbook -y
@@ -89,8 +99,10 @@ npx skills add ms0223900/agent-skills \
 | `resolve-tracking-dir` | Resolve 恰好一個 `*/user-stories/<slug>/` 追蹤目錄（path → token → legacy → scan） |
 | `next-task` | 選出下一個未完成任務並分派（一次一個）；閉環見其 `close-loop.md`；收尾時建議交付與 `/wrap-up` |
 | `next-package` | 切相關未完成 US 為一包並 loop `/next-task`；雲端或使用者要同一 PR 時先開同一張 draft |
-| `ticket-to-ai-spec` | 把原始 ticket 轉成 AI 可執行的開發規格 |
+| `ticket-to-ai-spec` | 把原始 ticket 轉成 AI 可執行的開發規格（存檔後自動 `/review-fix`） |
 | `user-stories` | 將需求拆成含 AC、測試策略、依賴關係的 User Stories |
+| `review-fix` | 獨立審查文件（spec／US／plan）後，自動修文件本身的 P0/P1 並驗證；其餘交回呼叫端或列出 |
+| `package-loop` **（手動）** | 連續跑 `/next-package` 直到追蹤目錄做完；每包一個 commit 並 push，進度寫進同一張 draft PR |
 | `new-branch-feature` **（手動）** | 本機依 JIRA 從 master 開 `feature/{TICKET}` 分支 |
 | `new-branch-cloud-agent` | Cloud／Background Agent 開 `cursor/<name>-<suffix>` 分支 |
 
@@ -158,6 +170,8 @@ npx skills add ms0223900/agent-skills \
 3. 整包／同一 PR → `/next-package`（本機只說整包：不自動開 PR；雲端或使用者要同一 PR：確認後先 scaffold draft，再 loop `/next-task`；包尾再更新同一張 PR）
 4. 開 PR 後可選 → `pr-acceptance-checklist`（`for-review`）貼成 comment
 5. 分支：本機 JIRA → `new-branch-feature`；Cloud Agent → `new-branch-cloud-agent`
+6. 寫完規格或拆完 US 要審查並修正 → `/review-fix`（`/ticket-to-ai-spec` 存檔後自動呼叫；只要報告 → `/independent-review`）
+7. 連續做完整個追蹤目錄（每包 commit、push）→ `/package-loop`（手動；中途停下後重打即可接續）
 6. **公開上線／對外宣傳前**（手動，偶爾）→ `/security-audit`；不要每個 PR 或 epic 自動跑
 
 ### 收尾與知識沉澱

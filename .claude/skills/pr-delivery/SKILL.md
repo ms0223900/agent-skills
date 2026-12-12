@@ -1,6 +1,6 @@
 ---
 name: pr-delivery
-description: 將已完成的變更交付為 GitHub draft Pull Request，commit、push 並套用 PR 模板，禁止直推 main／master。使用時機：使用者說「幫我開 PR」「交付這次變更」「建立 pull request」，或 Cloud Agent 收尾。Reachable by /feature、/fix、/adjust、/refactor、/next-task（cloud 收尾）、/next-package（scaffold 與包尾）、/test-audit。
+description: 將已完成的變更交付為 GitHub draft Pull Request，commit、push 並套用 PR 模板，禁止直推 main／master。使用時機：使用者說「幫我開 PR」「交付這次變更」「建立 pull request」，或 Cloud Agent 收尾。Reachable by /feature、/fix、/adjust、/refactor、/next-task（cloud 收尾）、/next-package（scaffold 與包尾）、/package-loop、/test-audit。
 ---
 
 # PR 交付（PR Delivery）
@@ -37,6 +37,7 @@ description: 將已完成的變更交付為 GitHub draft Pull Request，commit�
 
 | 情境 | 是否執行本 skill |
 |------|------------------|
+| 目前分支有連續包標記（`git config --get "branch.$(git branch --show-current).package-loop"` 有值） | 載入 [package-loop.md](package-loop.md)，照該檔，優先於本表其他列 |
 | 明確偵測為 Cloud／Background Agent（見下方「環境判定」） | ✅ 自動執行 |
 | 使用者說「開 PR／交付／建立 pull request」 | ✅ 執行 |
 | 本機互動、僅完成功能、未提交付 | ❌ 不自動執行；可建議「需要的話可呼叫 `/pr-delivery`」 |
@@ -196,6 +197,7 @@ git push -u origin HEAD
 | `/new-branch-cloud-agent` | Cloud／Background 開 `cursor/<name>-<suffix>`；在主幹上被攔截時優先用 |
 | `/next-task` | Epic 或 sprint 收尾時建議（或於 Cloud 執行）本 skill；中途單任務循環不自動開 PR |
 | `/next-package` | 僅交付＝scaffold 時，確認後迴圈前開同一張 draft；迴圈中／包尾只更新那張。本機不開 PR 不呼叫本 skill |
+| `/package-loop` | 連續包分支上由它呼叫「連續包同步」「連續包收尾」；細節見 [package-loop.md](package-loop.md) |
 
 ---
 
