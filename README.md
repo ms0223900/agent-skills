@@ -185,7 +185,7 @@ npx skills add ms0223900/agent-skills \
 | `distill-playbook` **（手動）** | 把 epic/feature 驗收經驗蒸餾進 Playbook / Skill |
 | `weekly-branch-report` **（手動）** | 依作者與日期整理「已合併 uat / 進行中」分支週報 |
 
-撰寫／編輯 skill 本身可參考 `writing-great-skills` **（手動）**（來自 mattpocock/skills，見 `skills-lock.json`）。
+撰寫／編輯 skill、`AGENTS.md` 或 `CLAUDE.md` 時可用 `writing-for-agents`（可由 agent 觸發；前身為 `writing-great-skills`）。來源：[mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents)，版本見 `skills-lock.json`，授權見 [MIT](dev/licenses/mattpocock-skills.LICENSE)。
 
 ## Repo 結構
 
@@ -220,7 +220,7 @@ scripts/
 └── lint-skills.mjs           # 檢查 skill frontmatter、連結與技能引用
 ```
 
-每個 skill 是一個目錄，至少包含 `SKILL.md`（YAML frontmatter + 指示）。Skills CLI 會自動發現 `.claude/skills/`。`grill-me`／`grilling`／`security-audit` 以 vendored copy 形式放在 `.claude/skills/`，勿在 repo 根目錄為它們建立 `skills-lock.json` 條目，否則 Skills CLI 會把它們從可安裝清單排除。`writing-great-skills` 則經 `skills-lock.json` 由上游安裝。
+每個 skill 是一個目錄，至少包含 `SKILL.md`（YAML frontmatter + 指示）。Skills CLI 會自動發現 `.claude/skills/`。`grill-me`／`grilling`／`security-audit` 以 vendored copy 形式放在 `.claude/skills/`，勿在 repo 根目錄為它們建立 `skills-lock.json` 條目，否則 Skills CLI 會把它們從可安裝清單排除。`writing-for-agents` 是本 repo 維護用的上游依賴，版本由 `skills-lock.json` 鎖定。
 
 ## 建議用法
 
