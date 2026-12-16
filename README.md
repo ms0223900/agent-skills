@@ -34,9 +34,42 @@ npx skills add git@github.com:ms0223900/agent-skills.git
 # 列出此庫有哪些 skills
 npx skills add ms0223900/agent-skills --list
 
-# 更新已安裝的 skills
+# 更新已安裝的 skills（專案級，在該專案根目錄執行）
 npx skills update
+
+# 更新全域 skills（用 -g 安裝的）
+npx skills update -g -y
 ```
+
+#### 全域更新後要同步到 `~/.claude/skills`
+
+`npx skills update -g -y` **只會更新 `~/.agents/skills`**；Claude Code 讀的是 `~/.claude/skills`，兩邊會不同步。更新後需再同步一次，可直接用腳本（更新 → 同步有差異的 skill → `diff -rq` 比對）：
+
+```bash
+# 更新 + 同步 + 比對
+./scripts/update-global-skills.sh
+
+# 已經更新過，只想同步
+./scripts/update-global-skills.sh --sync-only
+```
+
+不想 clone 此 repo 時，等價的手動指令：
+
+```bash
+npx skills update -g -y
+
+# 把 ~/.agents/skills 的每個 skill 目錄整個換進 ~/.claude/skills（含新增檔案，如 pr-delivery/package-loop.md）
+for d in ~/.agents/skills/*/; do
+  n=$(basename "$d")
+  [ -L ~/.claude/skills/"$n" ] && continue   # 若已是 symlink 就不動
+  rm -rf ~/.claude/skills/"$n" && cp -R "$d" ~/.claude/skills/"$n"
+done
+
+# 驗證：無輸出代表一致（~/.claude/skills 若有 vendored 或自建的 skill，會被列成 Only in，屬正常）
+diff -rq ~/.agents/skills ~/.claude/skills
+```
+
+> 執行中的 Claude Code session 仍使用啟動時載入的舊 skill 清單，**新開 session** 才會讀到新版。
 
 ### Project vs Global
 
@@ -217,6 +250,7 @@ dev/shared/
 └── test-red-handling.source.md # 既有測試變紅、回歸測試、取得改動前的結果
 scripts/
 ├── sync-shared-refs.sh       # 把來源鋪進各 skill 的 reference*.md
+├── update-global-skills.sh   # 更新全域 skills 並同步 ~/.agents/skills → ~/.claude/skills
 └── lint-skills.mjs           # 檢查 skill frontmatter、連結與技能引用
 ```
 
@@ -227,7 +261,7 @@ scripts/
 1. 在目標專案安裝需要的 skills（或全部；跨 skill 家族見上方「安裝群組」）。
 2. 用自然語言觸發 model-invoked skills，例如「下一個任務」「整包同一 PR」「幫我寫這個 util 的單元測試」「驗收 US-XXX」。
 3. 收尾類請手動呼叫 `/wrap-up` 再選子 skill。公開上線或對外宣傳前的漏洞盤點請手動呼叫 `/security-audit`（不要每個 PR／epic 自動跑）。
-4. 需要最新版時在該專案執行 `npx skills update`。
+4. 需要最新版時在該專案執行 `npx skills update`；全域安裝的用 `./scripts/update-global-skills.sh`（見「預覽 / 更新」）。
 
 ## 開發
 
