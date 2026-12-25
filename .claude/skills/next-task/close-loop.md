@@ -56,4 +56,4 @@ Runner：Jest `npx jest --ci {path} --no-coverage`；Vitest `CI=true npx vitest 
 
 ### UI 實機驗收提醒（不擋流程）
 
-若本任務變更含 UI／元件／樣式檔（例如 `*.vue`／`*.tsx`／`*.css`／`*.scss`，或 `components/`／`pages/`／`app/` 下的畫面檔），在 C5 回報加一句**可選**提醒：開／合併 PR 前可跑 `/ui-acceptance`（需 live URL；有設計截圖或 Figma 更佳）。**不要**因此擋住 `/next-task`，也不要自動代跑。
+僅在 **UI 交付／epic 收尾／sprint 收尾／package 收尾**（見上方「交付觸發」，或本回合由 `/next-package` 包尾）且本段工作曾改到 UI／元件／樣式檔時，在 C5 回報加一句**可選**提醒：開／合併 PR 前可跑 `/ui-acceptance`（需 live URL；有設計截圖或 Figma 更佳）。一般單任務完成**不要**每輪都提。**不要**因此擋住 `/next-task`，也不要自動代跑。

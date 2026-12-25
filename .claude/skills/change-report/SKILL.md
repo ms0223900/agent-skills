@@ -1,6 +1,6 @@
 ---
 name: change-report
-description: 以 git diff 產出適合手機審閱的分層變更報告，不修改程式碼、不建立 PR。使用時機：使用者說「幫我寫變更摘要」「視覺化這次 diff」「PR 導讀」。Reachable by /feature、/fix、/adjust、/refactor、/pr-delivery、/next-package（包尾）、/package-loop、/test-audit；可併入 /ui-acceptance 精簡摘要。
+description: 以 git diff 產出適合手機審閱的分層變更報告，不修改程式碼、不建立 PR。使用時機：使用者說「幫我寫變更摘要」「視覺化這次 diff」「PR 導讀」。Reachable by /feature、/fix、/adjust、/refactor、/pr-delivery、/next-package（包尾）、/package-loop、/test-audit。
 ---
 
 # 變更報告產出（Change Report）
@@ -104,7 +104,7 @@ git diff --name-status
 ### Step 5：彙整驗證與風險
 
 - **驗證結果**：已跑的指令（lint／單元／整合／E2E）與通過／未跑原因；Exploratory 未寫測試時照實說明。
-- **風險／待確認**：行為邊界、相容性、需人工點擊的路徑、超出 scope 的檔案、無法從 code 驗證的 AC。
+- **風險與待確認**：行為邊界、相容性、需人工點擊的路徑、超出 scope 的檔案、無法從 code 驗證的 AC。
 - 若剛跑過 `/us-acceptance-check`，可引用其 PASS／PARTIAL／FAIL 結論，不要重跑整套驗收除非使用者要求。
 - 若剛跑過 `/ui-acceptance`，把其**精簡摘要**（矩陣、P0／P1 數、關鍵截圖路徑）併入「驗證結果」；未跑過且本次含 UI／樣式變更時，可在「風險與待確認」加一句「尚未實機視覺驗收，可選 `/ui-acceptance`」，不要為了填欄位而代跑。
 - **可選強化（有對應 US／spec 時）**：以模式 `for-pr-body` 呼叫 `/pr-acceptance-checklist`，把回傳的「驗證方式（對照 US）／超出範圍／風險精簡」併入本報告的「驗證結果」與「風險與待確認」。無 US 或改動極小時可跳過，不要為了呼叫而呼叫。
