@@ -182,9 +182,10 @@ npx skills add ms0223900/agent-skills \
 | `quick-debug` | 快速定位 bug / 異常行為 |
 | `find-component-render-path` | 分析 UI 元素如何被渲染、如何觸發 |
 | `independent-review` | 獨立 sub-agent 批判式審查（只報告、不改碼） |
+| `ui-acceptance` | 對 live URL 做視覺與規格實機驗收（截圖／Figma 對照、Light+Dark、DOM 對比；只報告、不改碼） |
 | `security-audit` **（手動）** | 公開上線／公開宣傳前的全庫漏洞盤點（只報告、不改碼；源自 [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)，已 vendored） |
 | `pr-acceptance-checklist` | PR／MR 驗收清單（`for-review` 完整／`for-pr-body` 精簡） |
-| `us-acceptance-check` | 檢查 US 驗收條件是否已在程式碼中實現 |
+| `us-acceptance-check` | 檢查 US 驗收條件是否已在程式碼中實現（靜態；UI 🔍 可接 `ui-acceptance`） |
 | `merge-conflict-check` **（手動）** | dry-run 評估目前分支合進主幹會不會衝突 |
 
 ### 交付與審閱
@@ -205,7 +206,8 @@ npx skills add ms0223900/agent-skills \
 5. 分支：本機 JIRA → `new-branch-feature`；Cloud Agent → `new-branch-cloud-agent`
 6. 寫完規格或拆完 US 要審查並修正 → `/review-fix`（`/ticket-to-ai-spec` 存檔後自動呼叫；只要報告 → `/independent-review`）
 7. 連續做完整個追蹤目錄（每包 commit、push）→ `/package-loop`（手動；中途停下後重打即可接續）
-6. **公開上線／對外宣傳前**（手動，偶爾）→ `/security-audit`；不要每個 PR 或 epic 自動跑
+8. 含 UI／樣式變更、要對稿或驗 dark mode／RWD → `/ui-acceptance`（需 live URL；摘要可併入 `/change-report`）；不要每個任務強制跑
+9. **公開上線／對外宣傳前**（手動，偶爾）→ `/security-audit`；不要每個 PR 或 epic 自動跑
 
 ### 收尾與知識沉澱
 

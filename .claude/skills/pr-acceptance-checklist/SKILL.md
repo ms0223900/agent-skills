@@ -201,6 +201,7 @@ description: 依 user stories 與 git 變更產出 PR／MR 驗收清單，支援
   - `for-review`：以 **checklist 為主體**，並附上一段簡短 summary（例如「所有程式變更皆落在購物車與水位歷程模組內，無其它模組被動到。」）。
   - `for-pr-body`：只交 Step 4b 短區塊，開頭標明模式，方便 `/change-report` 合併。
 - 若從程式碼角度無法驗證某些 AC（例如「後端 log 是否正確記錄」、「GA 事件是否上報」），要明確標註為「需實際測試 / 日誌驗證」，不要假設已完成。
+- UI／樣式／主題／RWD 類「需實測」項：在建議測試或風險中可加一句接 `/ui-acceptance`（live URL＋可選設計截圖）；本 skill 仍只做靜態清單，不代開瀏覽器。
 - 與 `/change-report`／`/pr-delivery`：`for-pr-body` 餵摘要；`for-review` 適合 PR 開完後當 review comment。
 
 ---

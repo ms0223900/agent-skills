@@ -21,6 +21,7 @@ E2E 測試驗證「使用者真正會經歷的完整流程」，是測試金字�
 | 單一 Vue 元件渲染/DOM 斷言 | `vue-integration-test` |
 | 單一 React/Next 元件渲染/DOM 斷言 | `react-integration-test` |
 | US 本身還沒有明確的驗收條件（Given/When/Then 或等效描述） | 先請使用者/PM 補齊 AC，或用 `user-stories`/`ticket-to-ai-spec` 補上，不要自己編造行為 |
+| 只要對稿／dark mode／版面實機看一次，不寫回歸測試 | `/ui-acceptance` |
 
 ---
 

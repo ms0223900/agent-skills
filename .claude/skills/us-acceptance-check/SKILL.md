@@ -1,6 +1,6 @@
 ---
 name: us-acceptance-check
-description: 檢查 User Story 的驗收條件是否已於程式碼中實現，更新檢核清單並寫入「驗收說明」，不修改任何程式碼。使用時機：使用者想驗收某個 US、問「這個 US 過關了嗎」「幫我驗收 US-XXX」「確認 AC 是否完成」。Reachable by /next-task、/package-loop。
+description: 檢查 User Story 的驗收條件是否已於程式碼中實現，更新檢核清單並寫入「驗收說明」，不修改任何程式碼。使用時機：使用者想驗收某個 US、問「這個 US 過關了嗎」「幫我驗收 US-XXX」「確認 AC 是否完成」。UI／樣式 🔍 可接 /ui-acceptance。Reachable by /next-task、/package-loop。
 ---
 
 # US 驗收條件檢查
@@ -61,7 +61,7 @@ description: 檢查 User Story 的驗收條件是否已於程式碼中實現，�
 | 通過 | ✅ | 找到明確實作且邏輯吻合 |
 | 部分實作 | ⚠️ | 找到相關程式碼，但有遺漏或差異 |
 | 未實作 | ❌ | 找不到對應邏輯，或邏輯與 AC 描述相反 |
-| 需人工確認 | 🔍 | 邏輯分散或難以靜態驗證（如 UI 行為、race condition） |
+| 需人工確認 | 🔍 | 邏輯分散或難以靜態驗證（如 UI 行為、race condition）。若為 **UI 渲染／樣式／文案／RWD／主題** 類 AC，在「後續建議」加一句：可接 `/ui-acceptance` 對 live URL 做實機視覺驗收（本 skill 仍只做靜態核對，不代跑瀏覽器） |
 
 **整體結論規則**
 
@@ -154,7 +154,7 @@ description: 檢查 User Story 的驗收條件是否已於程式碼中實現，�
 ## 注意事項
 
 - **文件限定原則**：此 Skill 只修改 US Markdown 檔案，不修改任何程式碼
-- **靜態分析限制**：動態行為（如 debounce 時機、UI 渲染）標記為 🔍 需人工確認
+- **靜態分析限制**：動態行為（如 debounce 時機、UI 渲染）標記為 🔍 需人工確認；UI／樣式類 🔍 請在後續建議提示 `/ui-acceptance`，不要把靜態核對假稱成已看過畫面
 - **搜尋廣度**：若 AC 涉及多元件，每個入口都要確認，不能只找到一個就算通過
 - **後續建議透明**：即使整體 PASS，若有程式碼品質疑慮也應在後續建議中提出
 - **證據標準**：每條 AC 至少要附 1 個具體檔案位置與 1 個可對照的行為描述，避免只寫結論不寫依據

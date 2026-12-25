@@ -53,3 +53,7 @@ Runner：Jest `npx jest --ci {path} --no-coverage`；Vitest `CI=true npx vitest 
 本機：建議 `/change-report` → `/pr-delivery`（不自動 commit）。Cloud：觸發成立且已驗證 → 執行二者（必要時先 `/new-branch-cloud-agent`）。Epic 收尾可另建議 `/wrap-up`（不代為執行）。
 
 本回合由 `/next-package` 編排（package 已鎖定）→ 交付交給編排層（有 scaffold 才開／更新 PR；本機不開 PR 則編排層也不呼叫 `/pr-delivery`）；C5 仍停住。
+
+### UI 實機驗收提醒（不擋流程）
+
+若本任務變更含 UI／元件／樣式檔（例如 `*.vue`／`*.tsx`／`*.css`／`*.scss`，或 `components/`／`pages/`／`app/` 下的畫面檔），在 C5 回報加一句**可選**提醒：開／合併 PR 前可跑 `/ui-acceptance`（需 live URL；有設計截圖或 Figma 更佳）。**不要**因此擋住 `/next-task`，也不要自動代跑。

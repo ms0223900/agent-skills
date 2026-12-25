@@ -55,7 +55,7 @@
 
 - `src/components/ListCardItem.vue` 的輸入框有 `@input` 與 `@blur` 事件綁定，會觸發 `inputRowItemChangeHandler` 與 `betAmountBlur`
 - `src/components/ListCardItem.vue` 的校驗邏輯分散在事件處理與延遲呼叫中，僅靠靜態閱讀難以完全確認觸發順序
-- **需人工確認**：建議於瀏覽器實際操作時檢查 debounce 與失焦事件是否皆能按預期觸發
+- **需人工確認**：建議於瀏覽器實際操作時檢查 debounce 與失焦事件是否皆能按預期觸發；UI 呈現可另跑 `/ui-acceptance`
 
 ---
 

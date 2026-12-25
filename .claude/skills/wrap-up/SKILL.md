@@ -15,6 +15,7 @@ disable-model-invocation: true
 - 要整理本週分支週報 → `/weekly-branch-report`
 - 想知道合進主幹會不會衝突 → `/merge-conflict-check`
 - 要臨時對外預覽靜態頁面 → `/static-html-host`
+- 開 PR 前想對稿／驗 dark mode／RWD 實機畫面 → `/ui-acceptance`（需 live URL；本 router 只提示）
 - 服務要**公開上線或對外宣傳**前做漏洞盤點 → `/security-audit`（偶爾用；不是每個 epic 都跑）
 
 Comments taking too long, too verbose → `/comment-trim`.
@@ -24,8 +25,9 @@ Consolidate learnings into Playbook/Skill/CLAUDE.md → `/distill-playbook`.
 Weekly branch report → `/weekly-branch-report`.
 Check merge conflicts with base branch → `/merge-conflict-check`.
 Temporary public preview of static HTML → `/static-html-host`.
+Visual / mockup / dark-mode check on a live URL before PR → `/ui-acceptance` (hint only).
 About to ship publicly or announce a URL → `/security-audit` (occasional pre-launch pass; not every epic).
 
 不含 `/new-branch-feature`（那是開工，不是收尾）。
-`/change-report`／`/pr-delivery` 仍為 model-invoked 交付步驟，不在本路由。
+`/change-report`／`/pr-delivery`／`/ui-acceptance` 仍為 model-invoked；本 router 只提示，不代為執行。
 `/security-audit` 為 user-invoked：本 router 只提示，不代為執行。
